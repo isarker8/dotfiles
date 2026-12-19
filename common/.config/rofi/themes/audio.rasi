@@ -50,6 +50,7 @@ listview {
     scrollbar: false;
     border: 0px;
     background-color: transparent;
+    fixed-height: false;
 }
 
 element {
