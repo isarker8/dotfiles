@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+#
+# xclipboard - clipboard history picker for X11 (clipmenu + rofi)
+#
+#   Enter        copy the entry to the clipboard
+#   Shift+Enter  copy it, then paste it into the focused window
+#
+# Shift+Enter pastes by sending one Ctrl+V keypress, which is instant.
+# (Typing the text out with xdotool is slow because it sends every character.)
+#
+# Requires: clipmenu (with clipmenud running), rofi, xdotool
+#
+# Environment overrides:
+#     PASTE_KEY    key combo sent on Shift+Enter (default: ctrl+v).
+#                  Terminals usually want ctrl+shift+v.
+#     PASTE_DELAY  seconds to wait for focus to return to the previous
+#                  window before pasting (default: 0.1).
+
+PASTE_KEY=${PASTE_KEY:-ctrl+v}
+PASTE_DELAY=${PASTE_DELAY:-0.1}
+THEME=$HOME/.config/rofi/themes/clipboard.rasi
+
+RC_PASTE=10    # Shift+Enter (-kb-custom-1)
+
+
+need() {
+    command -v "$1" >/dev/null 2>&1 && return
+    notify-send "xclipboard: '$1' is not installed"
+    exit 1
+}
+
+# clipmenu hides rofi's exit status, so run rofi through a tiny launcher that
+# records it in $tmp/rc (that is how we tell Enter from Shift+Enter) and
+# always reports success.
+make_launcher() {
+    cat >"$tmp/launcher" <<EOF
+#!/bin/sh
+rofi "\$@"
+echo \$? >"$tmp/rc"
+exit 0
+EOF
+    chmod +x "$tmp/launcher"
+}
+
+# Show the history in rofi. CM_OUTPUT_CLIP makes clipmenu put the chosen
+# entry on the clipboard itself.
+pick() {
+    local theme_args=()
+    [[ -f $THEME ]] && theme_args=(-theme "$THEME")
+
+    CM_LAUNCHER=$tmp/launcher CM_OUTPUT_CLIP=1 \
+        clipmenu "${theme_args[@]}" \
+            -dmenu -sync -p "Clipboard history" \
+            -kb-accept-alt "" -kb-custom-1 "Shift+Return" >/dev/null
+}
+
+
+need clipmenu
+need rofi
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+make_launcher
+pick
+rc=$(cat "$tmp/rc" 2>/dev/null)
+
+if [[ $rc == "$RC_PASTE" ]]; then
+    need xdotool
+    sleep "$PASTE_DELAY"
+    # --clearmodifiers drops the Shift that is still held from Shift+Enter
+    xdotool key --clearmodifiers "$PASTE_KEY"
+fi

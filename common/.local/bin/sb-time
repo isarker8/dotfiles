@@ -1,4 +1,5 @@
 #!/bin/sh
+
 time=$(date '+%H:%M' | awk '
 BEGIN { split("٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩", d, " ") }
 {
@@ -10,4 +11,6 @@ BEGIN { split("٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩", d, " ") }
 }')
 printf '%s\n' "$time"
 
-[ "${1:-}" = --right ] && notify-send -t 5000 "الوقت" "$(date '+%H:%M:%S')"
+if [ "${1:-}" = --right ]; then
+    notify-send -t 5000 "الوقت" "$(date '+%H:%M:%S')"
+fi

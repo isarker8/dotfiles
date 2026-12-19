@@ -2,10 +2,10 @@
     "reload_style_on_change": true,
     "layer": "top",
     "position": "top",
-    "height": 40,
+    "height": 45,
     "margin-top": 10,
-    "margin-left": 12,
-    "margin-right": 12,
+    "margin-left": 10,
+    "margin-right": 10,
     "spacing": 0,
 
     "modules-left": ["group/left"],
@@ -18,7 +18,7 @@
             "custom/power",
             "mango/workspaces",
             "mango/layout",
-            "custom/media"
+            "mpris"
         ]
     },
 
@@ -52,11 +52,17 @@
     "mango/workspaces": {
         "format": "{icon}",
         "format-icons": {
-            "active": "",
-            "default": "",
-            "urgent": "",
-            "empty": ""
+            "1": "١",
+            "2": "٢",
+            "3": "٣",
+            "4": "٤",
+            "5": "٥",
+            "6": "٦",
+            "7": "٧",
+            "8": "V",
+            "9": "٩"
         },
+        "hide-empty": true,
         "on-click": "activate",
         "on-click-right": "toggle",
         "overview-label": ""
@@ -74,18 +80,24 @@
     "mango/window": {
         "format": "{title}",
         "icon": true,
-        "icon-size": 20
+        "icon-size": 17
     },
 
-    "custom/media": {
-        "exec": "playerctl metadata --format='󰐊  {{artist}} — {{title}}' 2>/dev/null",
-        "exec-if": "playerctl -l >/dev/null 2>&1",
-        "interval": 2,
-        "format": "{}",
-        "max-length": 42,
+    "mpris": {
+    	"format": "{player_icon} {dynamic}",
+    	"format-paused": "{status_icon} <i>{dynamic}</i>",
+        "max-length": 30,
         "on-click": "playerctl play-pause",
-        "on-click-middle": "playerctl previous",
-        "on-click-right": "playerctl next"
+        "on-click-backward": "playerctl previous track",
+        "on-click-forward": "playerctl next track",
+    	"player-icons": {
+    		"default": "⏸",
+    		"mpv": "󰝚"
+    	},
+    	"status-icons": {
+    		"paused": "▶",
+            "playing": "⏸"
+    	}
     },
 
     "custom/wttr": {
@@ -124,7 +136,6 @@
 
     "custom/bluetooth": {
         "exec": "sb-bluetooth",
-        "interval": 10,
         "signal": 6,
         "on-click": "setsid -f bluetooth -r"
     },
