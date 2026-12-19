@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+#
+# wclipboard - clipboard history picker for Wayland (rofi + cliphist)
+#
+#   Enter        copy the entry to the clipboard
+#   Shift+Enter  copy it, then paste it into the focused window
+#
+# Shift+Enter pastes by sending one Ctrl+V keypress, which is instant.
+# (Typing the text out with wtype is slow because it sends every character.)
+#
+# Requires: rofi, cliphist, wl-clipboard, wtype
+# History is filled by a watcher that must run at login:
+#     wl-paste --type text  --watch cliphist store
+#     wl-paste --type image --watch cliphist store
+#
+# Environment overrides:
+#     PASTE_KEY    key combo sent on Shift+Enter (default: ctrl+v).
+#                  Terminals usually want ctrl+shift+v.
+#     PASTE_DELAY  seconds to wait for focus to return to the previous
+#                  window before pasting (default: 0.1).
+
+PASTE_KEY=${PASTE_KEY:-ctrl+v}
+PASTE_DELAY=${PASTE_DELAY:-0.1}
+THEME=$HOME/.config/rofi/themes/clipboard.rasi
+
+# rofi exit codes
+RC_COPY=0
+RC_PASTE=10    # Shift+Enter (-kb-custom-1)
+
+
+need() {
+    command -v "$1" >/dev/null 2>&1 && return
+    notify-send "wclipboard: '$1' is not installed"
+    exit 1
+}
+
+# Show the history in rofi and print the chosen entry.
+pick() {
+    local theme_args=()
+    [[ -f $THEME ]] && theme_args=(-theme "$THEME")
+
+    cliphist list | rofi "${theme_args[@]}" \
+        -dmenu -sync -display-columns 2 -p "Clipboard" \
+        -kb-accept-alt "" -kb-custom-1 "Shift+Return"
+}
+
+# Press $PASTE_KEY (e.g. "ctrl+v" or "ctrl+shift+v") with wtype.
+send_paste() {
+    local -a keys mods args=()
+    local key mod i
+
+    IFS=+ read -ra keys <<<"$PASTE_KEY"
+    key=${keys[-1]}
+    mods=("${keys[@]:0:${#keys[@]}-1}")
+
+    for mod in "${mods[@]}"; do args+=(-M "$mod"); done
+    args+=(-k "$key")
+    for ((i = ${#mods[@]} - 1; i >= 0; i--)); do args+=(-m "${mods[i]}"); done
+
+    wtype "${args[@]}"
+}
+
+
+need cliphist
+need wl-copy
+need rofi
+
+selection=$(pick)
+rc=$?
+
+[[ $rc == "$RC_COPY" || $rc == "$RC_PASTE" ]] || exit 1   # anything else = cancelled
+[[ -n $selection ]] || exit 1
+
+printf '%s\n' "$selection" | cliphist decode | wl-copy
+
+if [[ $rc == "$RC_PASTE" ]]; then
+    need wtype
+    sleep "$PASTE_DELAY"
+    send_paste
+fi

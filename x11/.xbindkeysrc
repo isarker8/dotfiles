@@ -1,9 +1,9 @@
 # Raise Volume
-"wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ && kill -44 $(pidof dwmblocks)"
+"wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 2%+ && kill -44 $(pidof dwmblocks)"
   XF86AudioRaiseVolume
 
 # Lower Volume
-"wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- && kill -44 $(pidof dwmblocks)"
+"wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%- && kill -44 $(pidof dwmblocks)"
   XF86AudioLowerVolume
 
 # Toggle Mute
