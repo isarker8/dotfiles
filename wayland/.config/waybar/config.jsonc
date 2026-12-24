@@ -1,108 +1,101 @@
-    {
-        "reload_style_on_change": true,
-        "layer": "top",
-        "position": "top",
-        "height": 45,
-        "margin-top": 10,
-        "margin-left": 10,
-        "margin-right": 10,
-        "spacing": 0,
+{
+    "reload_style_on_change": true,
+    "layer": "top",
+    "position": "top",
+    "height": 45,
+    "margin-top": 10,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 0,
 
-        "modules-left": ["group/left"],
-        "modules-center": ["group/center"],
-        "modules-right": ["group/right"],
+    "modules-left": ["group/left"],
+    "modules-center": ["group/center"],
+    "modules-right": ["group/right"],
 
-        "group/left": {
-            "orientation": "horizontal",
-            "modules": [
-                "custom/power",
-                "mango/workspaces",
-                "mango/layout",
-                "mpris"
-            ]
+    "group/left": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/power",
+            "mango/workspaces",
+            "mango/layout",
+            "custom/quran"
+        ]
+    },
+
+    "group/center": {
+        "orientation": "horizontal",
+        "modules": ["mango/window"]
+    },
+
+    "group/right": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/wttr",
+            "custom/disk",
+            "custom/cpu",
+            "custom/ram",
+            "custom/kblayout",
+            "custom/bluetooth",
+            "custom/wifi",
+            "custom/backlight",
+            "custom/volume",
+            "custom/date",
+            "custom/time"
+        ]
+    },
+
+    "custom/power": {
+        "format": "",
+        "on-click": "setsid -f powermenu"
+    },
+
+    "mango/workspaces": {
+        "format": "{icon}",
+        "format-icons": {
+            "1": "١",
+            "2": "٢",
+            "3": "٣",
+            "4": "٤",
+            "5": "٥",
+            "6": "٦",
+            "7": "٧",
+            "8": "٨",
+            "9": "٩"
         },
+        "hide-empty": true,
+        "on-click": "activate",
+        "on-click-right": "toggle",
+        "overview-label": ""
+    },
 
-        "group/center": {
-            "orientation": "horizontal",
-            "modules": ["mango/window"]
-        },
+    "mango/layout": {
+        "format": "{icon}",
+        "format-T": "",
+        "format-S": "󰹳",
+        "format-VS": "󰹹",
+        "format-F": "",
+        "format-M": ""
+    },
 
-        "group/right": {
-            "orientation": "horizontal",
-            "modules": [
-                "custom/wttr",
-                "custom/disk",
-                "custom/cpu",
-                "custom/ram",
-                "custom/kblayout",
-                "custom/bluetooth",
-                "custom/wifi",
-                "custom/backlight",
-                "custom/volume",
-                "custom/date",
-                "custom/time"
-            ]
-        },
+    "mango/window": {
+        "format": "{title}",
+        "icon": true,
+        "icon-size": 17,
+        "max-length": 50,
+        "rewrite": {
+            "(.empty)": "Desktop"
+        }
+    },
 
-        "custom/power": {
-            "format": "",
-            "on-click": "setsid -f powermenu"
-        },
-
-        "mango/workspaces": {
-            "format": "{icon}",
-            "format-icons": {
-                "1": "١",
-                "2": "٢",
-                "3": "٣",
-                "4": "٤",
-                "5": "٥",
-                "6": "٦",
-                "7": "٧",
-                "8": "٨",
-                "9": "٩"
-            },
-            "hide-empty": true,
-            "on-click": "activate",
-            "on-click-right": "toggle",
-            "overview-label": ""
-        },
-
-        "mango/layout": {
-            "format": "{icon}",
-            "format-T": "",
-            "format-S": "󰹳",
-            "format-VS": "󰹹",
-            "format-F": "",
-            "format-M": ""
-        },
-
-        "mango/window": {
-            "format": "{title}",
-            "icon": true,
-            "icon-size": 17,
-            "max-length": 50,
-            "rewrite": {
-                "(.empty)": "Desktop"
-            }
-        },
-
-        "mpris": {
-    	"format": "{player_icon} {dynamic}",
-    	"format-paused": "{status_icon} <i>{dynamic}</i>",
-        "max-length": 30,
-        "on-click": "playerctl play-pause",
-        "on-click-backward": "playerctl previous track",
-        "on-click-forward": "playerctl next track",
-    	"player-icons": {
-    		"default": "⏸",
-    		"mpv": "󰝚"
-    	},
-    	"status-icons": {
-    		"paused": "▶",
-            "playing": "⏸"
-    	},
-        "ignored-players": ["firefox"]
+    "custom/quran": {
+        "exec": "quran --status",
+        "signal": 12,
+        "on-click": "quran --left",
+        "on-click-middle": "quran --middle",
+        "on-click-right": "quran --right",
+        "on-scroll-up": "quran --scroll-up",
+        "on-scroll-down": "quran --scroll-down",
+        "max-length": 30
     },
 
     "custom/wttr": {
