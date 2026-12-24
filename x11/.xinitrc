@@ -28,4 +28,4 @@ dunst-reload.sh &
 prayer-times-private &
 setxkbmap -option caps:escape
 
-exec dwm
+exec oxwm

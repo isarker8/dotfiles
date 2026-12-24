@@ -2,8 +2,8 @@
 sink=@DEFAULT_AUDIO_SINK@
 
 case ${1:-} in
-    up) wpctl set-volume -l 1.0 "$sink" 5%+; refresh_bar 44; exit ;;
-    down) wpctl set-volume "$sink" 5%-; refresh_bar 44; exit ;;
+    up) wpctl set-volume -l 1.0 "$sink" 2%+; refresh_bar 44; exit ;;
+    down) wpctl set-volume "$sink" 2%-; refresh_bar 44; exit ;;
     mute) wpctl set-mute "$sink" toggle; refresh_bar 44; exit ;;
 esac
 
@@ -11,7 +11,7 @@ action=${1:-${BLOCK_BUTTON:-}}
 case $action in
     --left|1) wpctl set-mute "$sink" toggle ;;
     --middle|2) notify-send "Volume" "$(wpctl get-volume "$sink" | awk '{printf "%d%%", $2 * 100}')" ;;
-    --right|3) setsid -f pavucontrol >/dev/null 2>&1 ;;
+    --right|3) setsid -f pavucontrol-qt >/dev/null 2>&1 ;;
     --scroll-up|4) wpctl set-volume -l 1.0 "$sink" 2%+ ;;
     --scroll-down|5) wpctl set-volume "$sink" 2%- ;;
 esac

@@ -1,11 +1,31 @@
 # Raise Volume
-"wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 2%+ && kill -44 $(pidof dwmblocks)"
-  XF86AudioRaiseVolume
+"sb-volume up"
+    XF86AudioRaiseVolume
 
 # Lower Volume
-"wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%- && kill -44 $(pidof dwmblocks)"
-  XF86AudioLowerVolume
+"sb-volume down"
+    XF86AudioLowerVolume
 
 # Toggle Mute
-"wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && kill -44 $(pidof dwmblocks)"
-  XF86AudioMute
+"sb-volume mute"
+    XF86AudioMute
+
+# Increase Brightness
+"sb-backlight up"
+    XF86MonBrightnessUp
+
+# Decrease Brightness
+"sb-backlight down"
+    XF86MonBrightnessDown
+
+# Pause/Play Audio
+"playerctl play-pause"
+    XF86AudioPlay
+
+# Next Track
+"playerctl next track"
+    XF86AudioNext
+
+# Previous Track
+"playerctl previous track"
+    XF86AudioPrev

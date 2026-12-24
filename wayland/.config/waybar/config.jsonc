@@ -1,89 +1,93 @@
-{
-    "reload_style_on_change": true,
-    "layer": "top",
-    "position": "top",
-    "height": 45,
-    "margin-top": 10,
-    "margin-left": 10,
-    "margin-right": 10,
-    "spacing": 0,
+    {
+        "reload_style_on_change": true,
+        "layer": "top",
+        "position": "top",
+        "height": 45,
+        "margin-top": 10,
+        "margin-left": 10,
+        "margin-right": 10,
+        "spacing": 0,
 
-    "modules-left": ["group/left"],
-    "modules-center": ["group/center"],
-    "modules-right": ["group/right"],
+        "modules-left": ["group/left"],
+        "modules-center": ["group/center"],
+        "modules-right": ["group/right"],
 
-    "group/left": {
-        "orientation": "horizontal",
-        "modules": [
-            "custom/power",
-            "mango/workspaces",
-            "mango/layout",
-            "mpris"
-        ]
-    },
-
-    "group/center": {
-        "orientation": "horizontal",
-        "modules": ["mango/window"]
-    },
-
-    "group/right": {
-        "orientation": "horizontal",
-        "modules": [
-            "custom/wttr",
-            "custom/disk",
-            "custom/cpu",
-            "custom/ram",
-            "custom/kblayout",
-            "custom/bluetooth",
-            "custom/wifi",
-            "custom/backlight",
-            "custom/volume",
-            "custom/date",
-            "custom/time"
-        ]
-    },
-
-    "custom/power": {
-        "format": "",
-        "on-click": "setsid -f powermenu"
-    },
-
-    "mango/workspaces": {
-        "format": "{icon}",
-        "format-icons": {
-            "1": "١",
-            "2": "٢",
-            "3": "٣",
-            "4": "٤",
-            "5": "٥",
-            "6": "٦",
-            "7": "٧",
-            "8": "V",
-            "9": "٩"
+        "group/left": {
+            "orientation": "horizontal",
+            "modules": [
+                "custom/power",
+                "mango/workspaces",
+                "mango/layout",
+                "mpris"
+            ]
         },
-        "hide-empty": true,
-        "on-click": "activate",
-        "on-click-right": "toggle",
-        "overview-label": ""
-    },
 
-    "mango/layout": {
-        "format": "{icon}",
-        "format-T": "",
-        "format-S": "󰹳",
-        "format-VS": "󰹹",
-        "format-F": "",
-        "format-M": ""
-    },
+        "group/center": {
+            "orientation": "horizontal",
+            "modules": ["mango/window"]
+        },
 
-    "mango/window": {
-        "format": "{title}",
-        "icon": true,
-        "icon-size": 17
-    },
+        "group/right": {
+            "orientation": "horizontal",
+            "modules": [
+                "custom/wttr",
+                "custom/disk",
+                "custom/cpu",
+                "custom/ram",
+                "custom/kblayout",
+                "custom/bluetooth",
+                "custom/wifi",
+                "custom/backlight",
+                "custom/volume",
+                "custom/date",
+                "custom/time"
+            ]
+        },
 
-    "mpris": {
+        "custom/power": {
+            "format": "",
+            "on-click": "setsid -f powermenu"
+        },
+
+        "mango/workspaces": {
+            "format": "{icon}",
+            "format-icons": {
+                "1": "١",
+                "2": "٢",
+                "3": "٣",
+                "4": "٤",
+                "5": "٥",
+                "6": "٦",
+                "7": "٧",
+                "8": "٨",
+                "9": "٩"
+            },
+            "hide-empty": true,
+            "on-click": "activate",
+            "on-click-right": "toggle",
+            "overview-label": ""
+        },
+
+        "mango/layout": {
+            "format": "{icon}",
+            "format-T": "",
+            "format-S": "󰹳",
+            "format-VS": "󰹹",
+            "format-F": "",
+            "format-M": ""
+        },
+
+        "mango/window": {
+            "format": "{title}",
+            "icon": true,
+            "icon-size": 17,
+            "max-length": 50,
+            "rewrite": {
+                "(.empty)": "Desktop"
+            }
+        },
+
+        "mpris": {
     	"format": "{player_icon} {dynamic}",
     	"format-paused": "{status_icon} <i>{dynamic}</i>",
         "max-length": 30,
@@ -97,12 +101,13 @@
     	"status-icons": {
     		"paused": "▶",
             "playing": "⏸"
-    	}
+    	},
+        "ignored-players": ["firefox"]
     },
 
     "custom/wttr": {
         "exec": "sb-wttr",
-        "interval": 1800,
+        "interval": 300,
         "on-click": "setsid sb-wttr --left"
     },
 
@@ -161,7 +166,7 @@
         "interval": 2,
         "signal": 10,
         "on-click": "sb-volume mute",
-        "on-click-right": "setsid -f pavucontrol",
+        "on-click-right": "setsid -f pavucontrol-qt",
         "on-click-middle": "setsid -f audio",
         "on-scroll-up": "sb-volume up",
         "on-scroll-down": "sb-volume down"

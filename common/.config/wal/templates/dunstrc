@@ -9,7 +9,7 @@
     horizontal_padding = 5
     gap_size = 3
     transparency = 35
-    frame_width = 3
+    frame_width = 2
     frame_color="{color4}"
     font = JetBrainsMono Nerd Font Propo 13
     min_icon_size = 32

@@ -13,7 +13,7 @@ format=$((format % 2))
 action=${1:-${BLOCK_BUTTON:-}}
 case $action in
     --left|1) format=$((1 - format));;
-    --right|3) notify-send -t 60000 "Disks" "$(df -h / /home)";;
+    --right|3) notify-send -t 60000 "Disks" "$(dysk -c free+mp+use+size)";;
     --scroll-up|4) index=$(((index + 1) % ${#disks[@]}));;
     --scroll-down|5) index=$(((index + ${#disks[@]} - 1) % ${#disks[@]}));;
 esac
