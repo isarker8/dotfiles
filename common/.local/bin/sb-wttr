@@ -4,7 +4,7 @@
 
 LOCATION="${LOCATION:-${LAT},${LON}}"
 CACHE_FILE="/tmp/sb-wttr"
-MAX_AGE=1800 # Refresh every 30 minutes (1800 seconds)
+MAX_AGE=300 # Refresh every 30 minutes (1800 seconds)
 
 case "${1:-}" in
     --left)        BLOCK_BUTTON=1 ;;

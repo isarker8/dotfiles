@@ -1,7 +1,7 @@
 /**
  * Rofi application launcher and mode switcher.
  */
-@import "~/.cache/wal/colors-rofi-dark.rasi"
+@import "../colors.rasi"
 
 configuration {
     show-icons: true;

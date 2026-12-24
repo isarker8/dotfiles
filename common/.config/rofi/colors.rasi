@@ -1,0 +1,17 @@
+// Default fallback Tokyo Night colours
+* {
+    background:      #15161EFF;
+    background-alt:  #1A1B26FF;
+    background-sec:  #414868FF;
+    foreground:      #C0CAF5FF;
+    accent:          #7AA2F7FF;
+    highlight:       #7AA2F7FF;
+    selected:        #33467CFF;
+    active:          #414868FF;
+    urgent:          #F7768EFF;
+    color-border:    #414868FF;
+    muted:           #565F89FF;
+}
+
+// Import from wal
+//@import "../colors.rasi"

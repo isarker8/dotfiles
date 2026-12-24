@@ -5,7 +5,7 @@
  * 
  **/
 
-@import "~/.cache/wal/colors-rofi-dark.rasi"
+@import "../colors.rasi"
 
 configuration {
     show-icons:             false;
