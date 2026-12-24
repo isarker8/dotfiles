@@ -1,11 +1,78 @@
 #!/usr/bin/env bash
 # Quran audio picker: choose a recitation from ~/Quran and play audio only.
+#
+#   quran                        open the picker
+#   quran toggle|next|prev|loop  control the player (for keybinds)
+#   quran --status               print the bar block (handles clicks)
 
 set -euo pipefail
 
 QURAN_DIR=${QURAN_DIR:-"$HOME/Quran"}
 THEME="$HOME/.config/rofi/themes/quran.rasi"
 PLAYER=${QURAN_PLAYER:-mpv}
+SOCKET="${XDG_RUNTIME_DIR:-/tmp}/quran-mpv.sock"
+SIG=46
+
+# Send one command to the running player; fails if there is none.
+ipc() {
+    [[ -S "$SOCKET" ]] && printf '%s\n' "$1" | socat - "$SOCKET" 2>/dev/null
+}
+
+get() { ipc "{\"command\":[\"get_property\",\"$1\"]}"; }
+
+toggle_pause() { ipc 'cycle pause' >/dev/null || true; }
+next_file() { ipc 'playlist-next' >/dev/null || true; }
+prev_file() { ipc 'playlist-prev' >/dev/null || true; }
+
+toggle_loop() {
+    local state=on
+    ipc 'cycle-values loop-file inf no' >/dev/null || return 0
+    [[ "$(get loop-file)" == *'"data":false'* ]] && state=off
+    notify-send "Quran player" "Loop file: $state"
+}
+
+# Prints nothing when no player is running.
+status() {
+    local paused name icon=󰝚
+    paused=$(get pause) || return 0
+    name=$(get filename/no-ext | sed -n 's/.*"data":"\(.*\)","request_id".*/\1/p') || return 0
+    [[ "$(get loop-file)" == *'"data":"inf"'* ]] && icon=󰑘
+    [[ "$paused" == *'"data":true'* ]] && icon=󰐊
+    printf '%s %s\n' "$icon" "$name"
+}
+
+# Keybinds
+case ${1:-} in
+    toggle) toggle_pause; refresh_bar "$SIG"; exit ;;
+    next) next_file; refresh_bar "$SIG"; exit ;;
+    prev) prev_file; refresh_bar "$SIG"; exit ;;
+    loop) toggle_loop; refresh_bar "$SIG"; exit ;;
+esac
+
+# Bar clicks
+action=${1:-${BLOCK_BUTTON:-}}
+[[ "$action" == --status ]] && action=${BLOCK_BUTTON:-status}
+case $action in
+    --left|1) toggle_pause ;;
+    --middle|2) toggle_loop ;;
+    --right|3) setsid -f "$0" --pick >/dev/null 2>&1 ;;
+    --scroll-up|4) next_file ;;
+    --scroll-down|5) prev_file ;;
+esac
+
+case $action in
+    ""|--pick) ;;  # carry on to the picker
+    *)
+        status
+        case $action in
+            --left|1|--middle|2|--scroll-up|4|--scroll-down|5) refresh_bar "$SIG" ;;
+        esac
+        exit 0
+        ;;
+esac
+
+# Stop a Quran player that is already running (other mpv windows are left alone).
+pkill -f -- "--input-ipc-server=$SOCKET" || true
 
 if ! command -v "$PLAYER" >/dev/null 2>&1; then
     notify-send "Quran player" "mpv is not installed. Install it with: sudo pacman -S mpv"
@@ -23,7 +90,7 @@ while IFS= read -r -d '' file; do
     files+=("$file")
     labels+=("${file#"$QURAN_DIR"/}")
 done < <(
-    find "$QURAN_DIR" -type f \( -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.mp4' \) -print0 | sort -z
+    find -L "$QURAN_DIR" -type f \( -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.mp4' \) -print0 | sort -zV
 )
 
 if (("${#files[@]}" == 0)); then
@@ -42,8 +109,13 @@ selection=$(
 [[ "$selection" =~ ^[0-9]+$ ]] || exit 0
 (( selection < ${#files[@]} )) || exit 1
 
-# Open one ordered playlist, starting with the selected file. This lets
-# MPRIS previous/next controls move between files in ~/Quran.
+# Load every file under QURAN_DIR in order and start at the selected one, so
+# previous/next move through the whole directory and wrap at both ends.
 # --no-video guarantees that MP4 recitations play as audio only.
-playlist=( "${files[@]:selection}" "${files[@]:0:selection}" )
-exec "$PLAYER" --no-video --force-window=no --audio-display=no -- "${playlist[@]}"
+# Update the bar once the player has started.
+(sleep 1; refresh_bar "$SIG") >/dev/null 2>&1 &
+
+exec "$PLAYER" --no-video --force-window=no --audio-display=no \
+    --input-ipc-server="$SOCKET" \
+    --loop-playlist=inf --playlist-start="$selection" \
+    -- "${files[@]}"
