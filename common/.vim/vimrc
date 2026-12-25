@@ -6,4 +6,3 @@ source ~/.vim/fzf.vim
 source ~/.vim/lightline.vim
 source ~/.vim/lsp.vim
 syntax on
-set clipboard=unnamedplus

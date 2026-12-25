@@ -1,47 +1,102 @@
-# Fonts
 [font]
 size = 15.0
 
 [font.normal]
-family = "JetBrainsMono Nerd Font"
+family = "JetBrainsMono Nerd Font Propo"
 
 [font.bold]
-family = "JetBrainsMono Nerd Font Bold"
+family = "JetBrainsMono Nerd Font Propo Bold"
 
 [font.italic]
-family = "JetBrainsMono Nerd Font Italic"
+family = "JetBrainsMono Nerd Font Propo Italic"
 
 [font.bold_italic]
-family = "JetBrainsMono Nerd Font Bold Italic"
+family = "JetBrainsMono Nerd Font Propo Bold Italic"
 
 [window]
 opacity = 0.75
+
+[window.padding]
+x=6
+y=6
 
 [cursor.style]
 shape = "Beam"
 blinking = "Never"
 
+[cursor.vi_mode_style]
+shape = "Beam"
+blinking = "Never"
+
 # Default colors
-[colors.bright]
-black = "#444b6a"
-blue = "#7da6ff"
-cyan = "#0db9d7"
-green = "#b9f27c"
-magenta = "#bb9af7"
-red = "#ff7a93"
-white = "#acb0d0"
-yellow = "#ff9e64"
+[colors.primary]
+background = "#1A1B26"
+foreground = "#A9B1D6"
+bright_foreground = "#C4CFF4"
+dim_foreground = "#646A83"
+
+[colors.cursor]
+text = "#1A1B26"
+cursor = "#A9B1D6"
+
+[colors.vi_mode_cursor]
+text = "#1A1B26"
+cursor = "#E0AF68"
+
+[colors.selection]
+text = "CellForeground"
+background = "#4E5576"
+
+[colors.search.matches]
+foreground = "#1A1B26"
+background = "#E9BD64"
+
+[colors.search.focused_match]
+foreground = "#1A1B26"
+background = "#7AA2F7"
+
+[colors.hints.start]
+foreground = "#1A1B26"
+background = "#E0AF68"
+
+[colors.hints.end]
+foreground = "#1A1B26"
+background = "#E9BD64"
+
+[colors.footer_bar]
+foreground = "#A9B1D6"
+background = "#24283B"
+
+[colors.line_indicator]
+foreground = "None"
+background = "None"
 
 [colors.normal]
-black = "#32344a"
-blue = "#7aa2f7"
-cyan = "#449dab"
-green = "#9ece6a"
-magenta = "#ad8ee6"
-red = "#f7768e"
-white = "#787c99"
-yellow = "#e0af68"
+black   = "#1D202F"
+red     = "#F93356"
+green   = "#8FD78A"
+yellow  = "#E9BD64"
+blue    = "#5C9FF4"
+magenta = "#B974DC"
+cyan    = "#59C2C7"
+white   = "#A9B1D6"
 
-[colors.primary]
-background = "#1a1b26"
-foreground = "#a9b1d6"
+[colors.bright]
+black   = "#646A83"
+red     = "#F47687"
+green   = "#A3D7A3"
+yellow  = "#ECD3A0"
+blue    = "#91C0F4"
+magenta = "#CEB1EC"
+cyan    = "#7AD1D9"
+white   = "#C4CFF4"
+
+[colors.dim]
+black   = "#1D202F"
+red     = "#F93356"
+green   = "#8FD78A"
+yellow  = "#E9BD64"
+blue    = "#5C9FF4"
+magenta = "#B974DC"
+cyan    = "#59C2C7"
+white   = "#A9B1D6"

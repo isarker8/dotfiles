@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Quran audio picker: choose a recitation from ~/Quran and play audio only.
+# Minimal folder-based Quran playlist picker.
 #
 #   quran                        open the picker
-#   quran toggle|next|prev|loop  control the player (for keybinds)
+#   quran toggle|next|prev|loop  control playback
 #   quran --status               print the bar block (handles clicks)
 
 set -euo pipefail
@@ -10,66 +10,76 @@ set -euo pipefail
 QURAN_DIR=${QURAN_DIR:-"$HOME/Quran"}
 THEME="$HOME/.config/rofi/themes/quran.rasi"
 PLAYER=${QURAN_PLAYER:-mpv}
-SOCKET="${XDG_RUNTIME_DIR:-/tmp}/quran-mpv.sock"
+RUNTIME_DIR=${XDG_RUNTIME_DIR:-/tmp}
+SOCKET="$RUNTIME_DIR/quran-mpv.sock"
+HOOK="$RUNTIME_DIR/quran-mpv-bar.lua"
 SIG=46
-HOOK="${XDG_RUNTIME_DIR:-/tmp}/quran-mpv-bar.lua"
 
-# Send one command to the running player; fails if there is none.
 ipc() {
-    [[ -S "$SOCKET" ]] && printf '%s\n' "$1" | socat - "$SOCKET" 2>/dev/null
+    [[ -S "$SOCKET" ]] || return 1
+    printf '%s\n' "$1" | socat - "UNIX-CONNECT:$SOCKET" 2>/dev/null
 }
 
-get() { ipc "{\"command\":[\"get_property\",\"$1\"]}"; }
+get() {
+    ipc "{\"command\":[\"get_property\",\"$1\"]}"
+}
 
-toggle_pause() { ipc 'cycle pause' >/dev/null || true; }
-next_file() { ipc 'playlist-next' >/dev/null || true; }
-prev_file() { ipc 'playlist-prev' >/dev/null || true; }
+toggle_pause() { ipc '{"command":["cycle","pause"]}' >/dev/null || true; }
+next_file()   { ipc '{"command":["playlist-next"]}' >/dev/null || true; }
+prev_file()   { ipc '{"command":["playlist-prev"]}' >/dev/null || true; }
+
+refresh() {
+    command -v refresh_bar >/dev/null 2>&1 && refresh_bar "$SIG" || true
+}
 
 toggle_loop() {
-    local state=on
-    ipc 'cycle-values loop-file inf no' >/dev/null || return 0
-    [[ "$(get loop-file)" == *'"data":false'* ]] && state=off
-    notify-send "Quran player" "Loop file: $state"
+    ipc '{"command":["cycle-values","loop-file","inf","no"]}' >/dev/null || return 0
+    local value
+    value=$(get loop-file || true)
+    if [[ "$value" == *'"data":"inf"'* ]]; then
+        notify-send "Quran player" "Repeat current recitation: on"
+    else
+        notify-send "Quran player" "Repeat current recitation: off"
+    fi
 }
 
-# Prints nothing when no player is running.
 status() {
-    local reply paused loop name icon=󰝚
-    # Ask for everything in one request; mpv expands the ${...} itself.
+    local reply data paused loop name icon='󰝚'
     reply=$(ipc '{"command":["expand-text","${pause}|${loop-file}|${filename/no-ext}"]}') || return 0
-    reply=$(sed -n 's/.*"data":"\(.*\)","request_id".*/\1/p' <<<"$reply" | sed 's/\\\(["\\]\)/\1/g')
-    [[ -n "$reply" ]] || return 0
-    IFS='|' read -r paused loop name <<<"$reply"
-    [[ "$loop" == inf ]] && icon=󰑘
-    [[ "$paused" == yes ]] && icon=󰐊
+    data=$(sed -n 's/.*"data":"\(.*\)","request_id".*/\1/p' <<<"$reply")
+    data=$(sed 's/\\\(["\\]\)/\1/g' <<<"$data")
+    [[ -n "$data" ]] || return 0
+
+    IFS='|' read -r paused loop name <<<"$data"
+    [[ "$loop" == inf ]] && icon='󰑘'
+    [[ "$paused" == yes ]] && icon='󰐊'
     printf '%s %s\n' "$icon" "$name"
 }
 
-# Keybinds
 case ${1:-} in
-    toggle) toggle_pause; refresh_bar "$SIG"; exit ;;
-    next) next_file; refresh_bar "$SIG"; exit ;;
-    prev) prev_file; refresh_bar "$SIG"; exit ;;
-    loop) toggle_loop; refresh_bar "$SIG"; exit ;;
+    toggle) toggle_pause; refresh; exit 0 ;;
+    next)   next_file; refresh; exit 0 ;;
+    prev)   prev_file; refresh; exit 0 ;;
+    loop)   toggle_loop; refresh; exit 0 ;;
 esac
 
-# Bar clicks
 action=${1:-${BLOCK_BUTTON:-}}
 [[ "$action" == --status ]] && action=${BLOCK_BUTTON:-status}
-case $action in
-    --left|1) toggle_pause ;;
-    --middle|2) toggle_loop ;;
-    --right|3) setsid -f "$0" --pick >/dev/null 2>&1 ;;
-    --scroll-up|4) next_file ;;
+
+case "$action" in
+    --left|1)        toggle_pause ;;
+    --middle|2)      toggle_loop ;;
+    --right|3)       setsid -f "$0" --pick >/dev/null 2>&1 ;;
+    --scroll-up|4)   next_file ;;
     --scroll-down|5) prev_file ;;
 esac
 
-case $action in
-    ""|--pick) ;;  # carry on to the picker
+case "$action" in
+    ""|--pick) ;;
     *)
         status
-        case $action in
-            --left|1|--middle|2|--scroll-up|4|--scroll-down|5) refresh_bar "$SIG" ;;
+        case "$action" in
+            --left|1|--middle|2|--scroll-up|4|--scroll-down|5) refresh ;;
         esac
         exit 0
         ;;
@@ -77,7 +87,7 @@ esac
 
 for cmd in "$PLAYER" rofi socat; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
-        notify-send "Quran player" "$cmd is not installed. Install it with: sudo xbps-install -S $cmd"
+        notify-send "Quran player" "$cmd is not installed."
         exit 1
     fi
 done
@@ -87,44 +97,77 @@ if [[ ! -d "$QURAN_DIR" ]]; then
     exit 1
 fi
 
-declare -a files=()
-declare -a labels=()
-while IFS= read -r -d '' file; do
-    files+=("$file")
-    labels+=("${file#"$QURAN_DIR"/}")
-done < <(
-    find -L "$QURAN_DIR" -type f \( -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.mp4' \) -print0 | sort -zV
-)
-
-if (("${#files[@]}" == 0)); then
-    notify-send "Quran player" "No MP3, M4A or MP4 files found in $QURAN_DIR"
-    exit 1
-fi
-
 theme=()
 [[ -f "$THEME" ]] && theme=(-theme "$THEME")
 
-selection=$(
-    printf '%s\n' "${labels[@]}" |
-        rofi -dmenu -i -no-sort -no-custom -format i \
-            -p "Choose a recitation" \
-            -mesg "Audio only • ${QURAN_DIR/#"$HOME"/\~}" \
-            "${theme[@]}"
-) || exit 0
+# The first menu contains directories only. Each directory acts as a playlist.
+while true; do
+    declare -a folders=()
+    declare -a folder_names=()
 
-[[ "$selection" =~ ^[0-9]+$ ]] || exit 0
-(( selection < ${#files[@]} )) || exit 1
+    while IFS= read -r -d '' folder; do
+        folders+=("$folder")
+        folder_names+=("${folder##*/}")
+    done < <(find "$QURAN_DIR" -mindepth 1 -maxdepth 1 -type d -print0 | sort -zV)
 
-# Only now stop the old player, so cancelling the picker keeps it playing.
-# Other mpv windows are left alone. Wait, so it can't remove the new socket.
-pkill -f -- "--input-ipc-server=$SOCKET" || true
-for _ in {1..20}; do
-    pgrep -f -- "--input-ipc-server=$SOCKET" >/dev/null || break
-    sleep 0.1
-done
+    if (("${#folders[@]}" == 0)); then
+        notify-send "Quran player" "No folders found in $QURAN_DIR"
+        exit 1
+    fi
 
-# Small mpv script: refresh the bar on track changes, pause and loop changes.
-cat >"$HOOK" <<EOF
+    folder_index=$(
+        printf '%s\n' "${folder_names[@]}" |
+            rofi -dmenu -i -no-sort -no-custom -format i \
+                -p "Quran" \
+                -mesg "Select a playlist" \
+                "${theme[@]}"
+    ) || exit 0
+
+    [[ "$folder_index" =~ ^[0-9]+$ ]] || exit 0
+    (( folder_index < ${#folders[@]} )) || exit 0
+    selected_folder=${folders[$folder_index]}
+
+    # Collect this folder's tracks (including tracks in its subfolders).
+    declare -a files=()
+    declare -a labels=()
+    while IFS= read -r -d '' file; do
+        files+=("$file")
+        labels+=("${file#"$selected_folder"/}")
+    done < <(
+        find -L "$selected_folder" -type f \
+            \( -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.mp4' \) \
+            -print0 | sort -zV
+    )
+
+    if (("${#files[@]}" == 0)); then
+        notify-send "Quran player" "No supported audio files in ${selected_folder##*/}"
+        continue
+    fi
+
+    # Escape from this menu returns to the folder list.
+    track_index=$(
+        printf '%s\n' "${labels[@]}" |
+            rofi -dmenu -i -no-sort -no-custom -format i \
+                -p "${selected_folder##*/}" \
+                -mesg "Choose a recitation • Esc: playlists" \
+                "${theme[@]}"
+    ) || continue
+
+    [[ "$track_index" =~ ^[0-9]+$ ]] || continue
+    (( track_index < ${#files[@]} )) || continue
+
+    # Ask only our existing Quran player to quit; do not kill unrelated MPV
+    # instances, PipeWire, or WirePlumber.
+    ipc '{"command":["quit"]}' >/dev/null || true
+
+    # Wait briefly for the old MPV instance to release its IPC socket.
+    for _ in {1..30}; do
+        [[ ! -S "$SOCKET" ]] && break
+        sleep 0.1
+    done
+
+    # Refresh the bar on track changes and playback-state changes.
+    cat >"$HOOK" <<EOF
 local function refresh()
     mp.command_native_async({
         name = "subprocess",
@@ -137,13 +180,17 @@ mp.observe_property("pause", "bool", refresh)
 mp.observe_property("loop-file", "string", refresh)
 EOF
 
-# Load every file under QURAN_DIR in order and start at the selected one, so
-# previous/next move through the whole directory and wrap at both ends.
-# --no-video guarantees that MP4 recitations play as audio only.
-"$PLAYER" --no-video --force-window=no --audio-display=no \
-    --input-ipc-server="$SOCKET" --script="$HOOK" \
-    --loop-playlist=inf --playlist-start="$selection" \
-    -- "${files[@]}" || true
+    # The selected folder is the complete playlist. MP4 files are audio-only.
+    "$PLAYER" \
+        --no-video \
+        --force-window=no \
+        --audio-display=no \
+        --input-ipc-server="$SOCKET" \
+        --script="$HOOK" \
+        --loop-playlist=inf \
+        --playlist-start="$track_index" \
+        -- "${files[@]}" || true
 
-# The player has quit: clear the bar block.
-refresh_bar "$SIG"
+    refresh
+    exit 0
+done
