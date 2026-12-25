@@ -1,16 +1,20 @@
 #!/bin/sh
 STEP=2%
 
+bl() { brightnessctl -c backlight "$@"; }
+# -m prints: device,class,current,percent%,max
+get_percent() { bl -m info | awk -F, '{printf "%d", $4}'; }
+
 case ${1:-} in
-    up) light -A "$STEP"; refresh_bar 45; exit ;;
-    down) light -U "$STEP"; refresh_bar 45; exit ;;
-    --left) notify-send "Brightness" "$(light -G | awk '{printf "%d%%", $1}')" ;;
-    --right) light -S 50% ;;
-    --scroll-up) light -A "$STEP" ;;
-    --scroll-down) light -U "$STEP" ;;
+    up) bl -q set "$STEP+"; refresh_bar 45; exit ;;
+    down) bl -q set "$STEP-"; refresh_bar 45; exit ;;
+    --left) notify-send "Brightness" "$(get_percent)%" ;;
+    --right) bl -q set 50% ;;
+    --scroll-up) bl -q set "$STEP+" ;;
+    --scroll-down) bl -q set "$STEP-" ;;
 esac
 
-percent=$(light -G | awk '{printf "%d", $1 + 0.5}')
+percent=$(get_percent)
 case $percent in
     [0-9]|1[0-4]) icon=󰃞 ;;
     1[5-9]|2[0-8]) icon=󰃟 ;;
