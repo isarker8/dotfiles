@@ -11,7 +11,8 @@ alias grep="grep --color=auto"
 NEWLINE=$"\n"
 PS1="${NEWLINE}\[\e[48;5;0m\e[38;5;6m\]$(date +%_I:%M%P) \[\e[38;5;14m\]\u \[\e[38;5;6m\]\w \[\e[0m\]${NEWLINE}\[\e[1;36m\]❯ \[\e[0m\]"
 
-source <(carapace _carapace)
+# Shell completions
+source <(carapace _carapace bash)
 
 # Reminders
 cat ~/reminders

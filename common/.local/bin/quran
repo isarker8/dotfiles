@@ -12,6 +12,7 @@ THEME="$HOME/.config/rofi/themes/quran.rasi"
 PLAYER=${QURAN_PLAYER:-mpv}
 SOCKET="${XDG_RUNTIME_DIR:-/tmp}/quran-mpv.sock"
 SIG=46
+HOOK="${XDG_RUNTIME_DIR:-/tmp}/quran-mpv-bar.lua"
 
 # Send one command to the running player; fails if there is none.
 ipc() {
@@ -33,11 +34,14 @@ toggle_loop() {
 
 # Prints nothing when no player is running.
 status() {
-    local paused name icon=󰝚
-    paused=$(get pause) || return 0
-    name=$(get filename/no-ext | sed -n 's/.*"data":"\(.*\)","request_id".*/\1/p') || return 0
-    [[ "$(get loop-file)" == *'"data":"inf"'* ]] && icon=󰑘
-    [[ "$paused" == *'"data":true'* ]] && icon=󰐊
+    local reply paused loop name icon=󰝚
+    # Ask for everything in one request; mpv expands the ${...} itself.
+    reply=$(ipc '{"command":["expand-text","${pause}|${loop-file}|${filename/no-ext}"]}') || return 0
+    reply=$(sed -n 's/.*"data":"\(.*\)","request_id".*/\1/p' <<<"$reply" | sed 's/\\\(["\\]\)/\1/g')
+    [[ -n "$reply" ]] || return 0
+    IFS='|' read -r paused loop name <<<"$reply"
+    [[ "$loop" == inf ]] && icon=󰑘
+    [[ "$paused" == yes ]] && icon=󰐊
     printf '%s %s\n' "$icon" "$name"
 }
 
@@ -71,13 +75,12 @@ case $action in
         ;;
 esac
 
-# Stop a Quran player that is already running (other mpv windows are left alone).
-pkill -f -- "--input-ipc-server=$SOCKET" || true
-
-if ! command -v "$PLAYER" >/dev/null 2>&1; then
-    notify-send "Quran player" "mpv is not installed. Install it with: sudo pacman -S mpv"
-    exit 1
-fi
+for cmd in "$PLAYER" rofi socat; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        notify-send "Quran player" "$cmd is not installed. Install it with: sudo xbps-install -S $cmd"
+        exit 1
+    fi
+done
 
 if [[ ! -d "$QURAN_DIR" ]]; then
     notify-send "Quran player" "Quran folder not found: $QURAN_DIR"
@@ -98,24 +101,49 @@ if (("${#files[@]}" == 0)); then
     exit 1
 fi
 
+theme=()
+[[ -f "$THEME" ]] && theme=(-theme "$THEME")
+
 selection=$(
     printf '%s\n' "${labels[@]}" |
-        rofi -dmenu -i -no-sort -format i \
+        rofi -dmenu -i -no-sort -no-custom -format i \
             -p "Choose a recitation" \
-            -mesg "Audio only • ~/Quran" \
-            -theme "$THEME"
+            -mesg "Audio only • ${QURAN_DIR/#"$HOME"/\~}" \
+            "${theme[@]}"
 ) || exit 0
 
 [[ "$selection" =~ ^[0-9]+$ ]] || exit 0
 (( selection < ${#files[@]} )) || exit 1
 
+# Only now stop the old player, so cancelling the picker keeps it playing.
+# Other mpv windows are left alone. Wait, so it can't remove the new socket.
+pkill -f -- "--input-ipc-server=$SOCKET" || true
+for _ in {1..20}; do
+    pgrep -f -- "--input-ipc-server=$SOCKET" >/dev/null || break
+    sleep 0.1
+done
+
+# Small mpv script: refresh the bar on track changes, pause and loop changes.
+cat >"$HOOK" <<EOF
+local function refresh()
+    mp.command_native_async({
+        name = "subprocess",
+        args = {"refresh_bar", "$SIG"},
+        playback_only = false,
+    }, function() end)
+end
+mp.register_event("file-loaded", refresh)
+mp.observe_property("pause", "bool", refresh)
+mp.observe_property("loop-file", "string", refresh)
+EOF
+
 # Load every file under QURAN_DIR in order and start at the selected one, so
 # previous/next move through the whole directory and wrap at both ends.
 # --no-video guarantees that MP4 recitations play as audio only.
-# Update the bar once the player has started.
-(sleep 1; refresh_bar "$SIG") >/dev/null 2>&1 &
-
-exec "$PLAYER" --no-video --force-window=no --audio-display=no \
-    --input-ipc-server="$SOCKET" \
+"$PLAYER" --no-video --force-window=no --audio-display=no \
+    --input-ipc-server="$SOCKET" --script="$HOOK" \
     --loop-playlist=inf --playlist-start="$selection" \
-    -- "${files[@]}"
+    -- "${files[@]}" || true
+
+# The player has quit: clear the bar block.
+refresh_bar "$SIG"
