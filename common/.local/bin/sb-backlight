@@ -9,7 +9,7 @@ case ${1:-} in
     up) bl -q set "$STEP+"; refresh_bar 45; exit ;;
     down) bl -q set "$STEP-"; refresh_bar 45; exit ;;
     --left) notify-send "Brightness" "$(get_percent)%" ;;
-    --right) bl -q set 50% ;;
+    --right) bl -q set 70% ;;
     --scroll-up) bl -q set "$STEP+" ;;
     --scroll-down) bl -q set "$STEP-" ;;
 esac
