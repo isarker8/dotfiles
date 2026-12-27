@@ -42,4 +42,4 @@ set recolor-darkcolor "#c0caf5"
 set selection-clipboard clipboard
 
 # Set font
-set font JetBrainsMono Nerd Font
+set font "JetBrainsMono Nerd Font 11"

@@ -1,47 +1,47 @@
 #!/usr/bin/env bash
+# Screenshot tool for X11. Usage: xscreenshot [full|window|selection|colour] [dir]
 set -euo pipefail
+trap 'notify-send "Screenshot" "Capture failed"' ERR
 
-outdir="${2:-$HOME/Pictures/screenshots}"
-mkdir -p "$outdir"
-tmp=$(mktemp --suffix=.png)
-trap 'rm -f "$tmp"' EXIT
-theme="$HOME/.config/rofi/themes/screenshot.rasi"
+delay=0.4   # time for rofi/selection box to fade out
+outdir=${2:-$HOME/Pictures/screenshots}
+mode=${1:-}
 
-need() {
-    for cmd in "$@"; do
-        command -v "$cmd" >/dev/null 2>&1 || {
-            notify-send "Screenshot" "Missing dependency: $cmd"
-            exit 1
-        }
-    done
-}
-copy_image() { xclip -selection clipboard -t image/png -i "$tmp"; }
-
-mode="${1:-}"
 if [[ -z $mode ]]; then
-    need rofi
-    mode=$(printf 'Full screen\nWindow\nSelection\nColour' | rofi -dmenu -i -p "Screenshot" -theme "$theme") || exit 0
+    mode=$(printf '%s\n' 'Full screen' Window Selection Colour |
+        rofi -dmenu -i -p Screenshot -theme "$HOME/.config/rofi/themes/screenshot.rasi") || exit 0
+    sleep "$delay"
+fi
+mode=${mode,,}
+
+# Colour: xcolor is a tiny dedicated picker
+if [[ $mode == colo* ]]; then
+    hex=$(xcolor) || exit 0
+    printf %s "$hex" | xclip -selection clipboard
+    notify-send "Colour copied" "$hex"
+    exit 0
 fi
 
-case "${mode,,}" in
-    full*|screen*) need import; import -window root "$tmp" ;;
-    window*) need import xdotool; import -window "$(xdotool getwindowfocus -f)" "$tmp" ;;
-    selection*|select*) need import slop; geom=$(slop --tolerance=0 -f "%wx%h+%x+%y") || exit 0; import -window root -crop "$geom" +repage "$tmp" ;;
-    colour*|color*) need import slop magick xclip; geom=$(slop --tolerance=0) || exit 0; import -window root -crop "$geom" +repage "$tmp"; hex=$(magick "$tmp" -scale 1x1! -format '#%[hex:p{0,0}]' info:); printf '%s' "${hex:0:7}" | xclip -selection clipboard; notify-send "Colour copied" "${hex:0:7}"; exit 0 ;;
+case $mode in
+    full*|screen*) args=() ;;
+    window*) args=(-i "$(xdotool getactivewindow)") ;;
+    select*)
+        # maim has its own selector and waits for it to close before capturing
+        args=(-s -t 0) ;;
     *) exit 2 ;;
 esac
 
-copy_image
-pending=$(mktemp --suffix=.png "${XDG_RUNTIME_DIR:-/tmp}/screenshot.XXXXXX")
-cp "$tmp" "$pending"
-(
-    action=$(notify-send -w -t 10000 -i "$pending" -A default=Save \
-        "Screenshot copied to clipboard" "Click to save" 2>/dev/null) || true
-    if [[ $action == default ]]; then
-        file="$outdir/$(date +%Y-%m-%d_%H-%M-%S).png"
-        mv "$pending" "$file"
-        notify-send -i "$file" "Screenshot saved" "$file"
-    else
-        rm -f "$pending"
+shot=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/shot.XXXXXX")
+maim -u "${args[@]}" "$shot" || { rm -f "$shot"; exit 0; }
+xclip -selection clipboard -t image/png -i "$shot"
+
+# Wait for the notification in the background; click to save
+{
+    if [[ $(notify-send -w -t 10000 -i "$shot" -A default=Save \
+            "Screenshot copied to clipboard" "Click to save") == default ]]; then
+        file=$outdir/$(date +%F_%H-%M-%S).png
+        mkdir -p "$outdir" && mv "$shot" "$file" &&
+            notify-send -i "$file" "Screenshot saved" "$file"
     fi
-) >/dev/null 2>&1 &
+    rm -f "$shot"
+} >/dev/null 2>&1 &
