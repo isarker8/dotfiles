@@ -14,4 +14,4 @@
 }
 
 // Import from wal
-//@import "../colors.rasi"
+@import "~/.cache/wal/colors-rofi-dark.rasi"

@@ -9,7 +9,7 @@ export EDITOR="vim"
 export VISUAL="vim"
 export TERM="alacritty"
 export TERMINAL="alacritty"
-export BROWSER="waterfox"
+export BROWSER="librewolf"
 
 export PATH="$PATH:/home/isarker/.local/bin"
 

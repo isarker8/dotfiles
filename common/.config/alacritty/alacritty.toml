@@ -20,14 +20,6 @@ opacity = 0.75
 x=6
 y=6
 
-[cursor.style]
-shape = "Beam"
-blinking = "Never"
-
-[cursor.vi_mode_style]
-shape = "Beam"
-blinking = "Never"
-
 # Default colors
 [colors.primary]
 background = "#1A1B26"
