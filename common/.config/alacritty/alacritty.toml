@@ -2,16 +2,16 @@
 size = 15.0
 
 [font.normal]
-family = "JetBrainsMono NFP"
+family = "Iosevka NFP"
 
 [font.bold]
-family = "JetBrainsMono NFP Bold"
+family = "Iosevka NFP Bold"
 
 [font.italic]
-family = "JetBrainsMono NFP Italic"
+family = "Iosevka NFP Italic"
 
 [font.bold_italic]
-family = "JetBrainsMono NFP Bold Italic"
+family = "Iosevka NFP Bold Italic"
 
 [window]
 opacity = 0.75
