@@ -137,7 +137,7 @@ set updatetime=50
 set laststatus=2
 
 " Netrw
-let g:netrw_liststyle=3
+let g:netrw_liststyle=0
 let g:netrw_banner=0
 let g:netrw_winsize=2
 filetype plugin indent on
@@ -185,7 +185,7 @@ set updatetime=50
 set laststatus=2
 
 " Netrw
-let g:netrw_liststyle=3
+let g:netrw_liststyle=0
 let g:netrw_banner=0
 let g:netrw_winsize=15
 

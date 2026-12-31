@@ -2,16 +2,16 @@
 size = 15.0
 
 [font.normal]
-family = "JetBrainsMono Nerd Font Propo"
+family = "JetBrainsMono NFP"
 
 [font.bold]
-family = "JetBrainsMono Nerd Font Propo Bold"
+family = "JetBrainsMono NFP Bold"
 
 [font.italic]
-family = "JetBrainsMono Nerd Font Propo Italic"
+family = "JetBrainsMono NFP Italic"
 
 [font.bold_italic]
-family = "JetBrainsMono Nerd Font Propo Bold Italic"
+family = "JetBrainsMono NFP Bold Italic"
 
 [window]
 opacity = 0.75

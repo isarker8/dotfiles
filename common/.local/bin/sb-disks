@@ -2,7 +2,7 @@
 # Toggle display format and cycle between the root and home filesystems.
 
 disks=(/ /home)
-icons=(" " "󰋜 ")
+icons=(" " "󰋜 ")
 state="/tmp/dwmblocks_disk_info"
 read -r index format < "$state" 2>/dev/null || { index=0; format=0; }
 [[ $index =~ ^[0-9]+$ ]] || index=0

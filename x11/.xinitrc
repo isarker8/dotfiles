@@ -1,5 +1,4 @@
 export XDG_SESSION_TYPE=x11
-export XDG_CURRENT_DESKTOP=dwm
 export CM_LAUNCHER=rofi
 
 if [ -z "${DBUS_SESSION_BUS_ADDRESS}" ] && command -v dbus-launch >/dev/null 2>&1; then
@@ -13,19 +12,20 @@ dbus-update-activation-environment \
     XDG_SESSION_TYPE \
     XDG_RUNTIME_DIR
 
-picom -b &
-xrandr -s 1920x1080 &
 pipewire &
 wireplumber &
 pipewire-pulse &
-redshift-private &
-wal -R &
+xrandr -s 1920x1080 &
 xbindkeys &
-xrdb -merge ~/.Xresources &
+setxkbmap -option caps:escape &
+xset r rate 200 35 &
 clipmenud &
 dwmblocks &
 dunst-reload.sh &
+gammastep-private &
 prayer-times-private &
-setxkbmap -option caps:escape
+wal -R &
+xrdb -merge ~/.Xresources &
+picom -b &
 
 exec oxwm

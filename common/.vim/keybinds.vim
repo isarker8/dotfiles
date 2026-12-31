@@ -1,6 +1,6 @@
 let mapleader = " "
 
-nnoremap <leader>cd :Lexplore<CR>
+nnoremap <leader>cd :Lexplore %:p:h<CR>
 
 " Yank via OSCYank
 nmap <leader>y <Plug>OSCYankOperator
