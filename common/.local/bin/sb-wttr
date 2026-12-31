@@ -15,7 +15,7 @@ esac
 
 case "$BLOCK_BUTTON" in
     1)
-        setsid -f "${TERMINAL:-alacritty}" -e sh -c "curl -s 'wttr.in/${LOCATION}' | less -R" >/dev/null 2>&1
+        setsid -f "$TERMINAL" -e sh -c "curl -s 'wttr.in/${LOCATION}' | less -R" >/dev/null 2>&1
         ;;
     3)
         rm -f "$CACHE_FILE"

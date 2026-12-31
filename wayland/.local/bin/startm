@@ -1,8 +1,0 @@
-#!/bin/sh
-
-# for void linux
-exec dbus-run-session -- sh -c '
-    pipewire &
-    sleep 2
-    mango
-'

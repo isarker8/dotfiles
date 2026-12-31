@@ -19,20 +19,22 @@
 
 [play_sound]
     summary = "*"
-    script = ~/dotfiles/common/.config/dunst/notif.sh
+    script = ~/.config/dunst/notif.sh
 
-[urgency_low]
-    foreground = "{foreground}"
-    background = "{background}"
-    timeout = 5
+import= ~/.config/dunst/tokyonight.dunstrc
 
-[urgency_normal]
-    foreground = "{foreground}"
-    background = "{background}"
-    timeout = 10
-
-[urgency_critical]
-    background = "{background}"
-    foreground = "{foreground}"
-    frame_color = "#ff0000"
-    timeout = 0
+//[urgency_low]
+//    foreground = "{foreground}"
+//    background = "{background}"
+//    timeout = 5
+//
+//[urgency_normal]
+//    foreground = "{foreground}"
+//    background = "{background}"
+//    timeout = 10
+//
+//[urgency_critical]
+//    background = "{background}"
+//    foreground = "{foreground}"
+//    frame_color = "#ff0000"
+//    timeout = 0

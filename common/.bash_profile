@@ -7,11 +7,15 @@
 # Setting default programs
 export EDITOR="vim"
 export VISUAL="vim"
-export TERM="alacritty"
-export TERMINAL="alacritty"
 export BROWSER="librewolf"
+if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+    export TERM=foot
+    export TERMINAL=foot
+elif [[ -n ${DISPLAY:-} ]]; then
+    export TERM=alacritty
+    export TERMINAL=alacritty
+fi
+
 
 export PATH="$PATH:/home/isarker/.local/bin"
-
-# Setting env variable for Qt
 export QT_QPA_PLATFORMTHEME="qt5ct"
