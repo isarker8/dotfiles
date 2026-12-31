@@ -1,0 +1,20 @@
+color_1 = fg
+color_2 = red
+color_3 = orange
+color_4 = yellow
+color_5 = green
+color_6 = cyan
+color_7 = blue
+color_8 = purple
+
+ascii    = true
+quote    = ...
+sep      = 󰞘
+os_mod   = true
+sh_mod   = true
+krn_mod  = true
+wm_mod   = true
+hn_mod   = true
+term_mod = true
+up_mod   = true
+mem_mod  = true
