@@ -5,6 +5,7 @@
  **/
 
 @import "../colors.rasi"
+@import "../config.rasi"
 
 * {
     font:                   "JetBrainsMono Nerd Font Propo, bold 11";
@@ -18,7 +19,6 @@ window {
     location:               center;
     y-offset:               -35px;
     width:                  750px;
-    border-radius: 9px;
     background-color:       @background;
 }
 
@@ -34,7 +34,6 @@ prompt {
 }
 
 inputbar {
-    border-radius: 9px;
     padding:                10px 15px;
     spacing:                8px;
     children:               ["prompt", "entry"];
@@ -61,14 +60,12 @@ listview {
 
 scrollbar {
     handle-width:           3px;
-    border-radius: 9px;
     handle-color:           @background-sec;
     background-color:       @background;
 }
 
 element {
     padding:                0;
-    border-radius: 9px;
     margin:                 2px;
 }
 

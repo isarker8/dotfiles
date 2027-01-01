@@ -1,0 +1,109 @@
+/**
+ *
+ * Authors:  Aditya Shakya (github: @adi1090x),
+ *           CebeM1nt      (github: @cebem1nt)
+ * 
+ **/
+
+@import "../colors.rasi"
+
+configuration {
+    show-icons:             false;
+}
+
+* {
+    font:                   "JetBrainsMono Nerd Font Propo, bold 11";
+}
+
+window {
+    location:               south;
+    width:                  750px;
+    margin:                 0px;
+    padding:                0px;
+    y-offset:               -10px;
+    border-radius:          9px;
+    background-color:       @background;
+    border:                 1px;
+    border-color:           @color-border;
+}
+
+mainbox {
+    margin:                 0px;
+    padding:                10px;
+    background-color:       @background;
+    children:               ["inputbar", "listview"];
+}
+
+prompt {
+    enabled:                false;
+    text-color: @foreground;
+    background-color: transparent;
+}
+
+inputbar {
+    spacing:                10px;
+    margin:                 0 0 10px 0;
+    padding:                10px 15px;
+    border-radius: 9px;
+    background-color:       @background-alt;
+    text-color:             @foreground;
+    children:               [ "prompt", "entry" ];
+}
+
+entry {
+    placeholder:            "Search clipboard history...";
+    placeholder-color:      @muted;
+    background-color:       inherit;
+    text-color:             inherit;
+}
+
+listview {
+    columns:                1;
+    lines:                  10;
+    scrollbar:              true;
+    fixed-height:           true;
+    spacing:                5px;
+    padding:                5px;
+    border-radius: 9px;
+    background-color:       @background-alt;
+    text-color:             @foreground;
+}
+
+scrollbar {
+    handle-width:           3px;
+    border-radius: 9px;
+    handle-color:           @background-sec;
+    background-color:       @background;
+}
+
+element {
+    spacing:                8px;
+    margin:                 0px;
+    padding:                8px 10px;
+    border:                 0px solid;
+    border-radius: 9px;
+    cursor:                 pointer;
+    background-color:       transparent;
+    text-color:             @foreground;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color: @background;
+}
+
+element-icon {
+    background-color:       transparent;
+    text-color:             inherit;
+    size:                   24px;
+    cursor:                 inherit;
+}
+
+element-text {
+    background-color:       transparent;
+    text-color:             inherit;
+    highlight:              inherit;
+    cursor:                 inherit;
+    vertical-align:         0.5;
+    horizontal-align:       0.0;
+}

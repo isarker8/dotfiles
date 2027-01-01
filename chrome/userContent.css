@@ -1,0 +1,15 @@
+/* ==========================================================
+   Waterfox userContent.css - replaces stylus.zen.css
+   Styles WEB PAGES and about: pages
+   Put in:   <profile>/chrome/userContent.css
+   ========================================================== */
+
+/* Font everywhere except icon fonts */
+body *:not([class*="icon"]):not(.fa):not([class^="fa-"]):not([class*=" fa-"]):not(.fas):not(.far):not(.fab):not([class*="material-icons"]):not([class*="material-symbols"]):not([class*="glyph"]):not([class*="mdi"]):not(i) {
+  font-family: "JetBrainsMono NFP", "Iosevka NFP", monospace !important;
+}
+
+/* Corners */
+*:not([class*="icon"]):not(.fa):not([class^="fa-"]):not([class*=" fa-"]):not([class*="material-icons"]):not([class*="glyph"]) {
+  border-radius: 0px !important;
+}

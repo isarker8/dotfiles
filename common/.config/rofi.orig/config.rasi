@@ -1,0 +1,60 @@
+configuration {
+    modi: "drun,filebrowser,window";
+    case-sensitive: false;
+    cycle: true;
+    normalize-match: true;
+    show-icons: true;
+    matching: "normal";
+    tokenize: true;
+
+    kb-cancel: "Escape,MousePrimary";
+    /* Vim-style navigation */
+    kb-row-up: "Up,Control+k";
+    kb-row-down: "Down,Control+j";
+
+    /* Vim-style mode switching */
+    kb-mode-next: "Control+l";
+    kb-mode-previous: "Control+h";
+
+    /* Resolve conflicting default bindings */
+    kb-accept-entry: "Return,KP_Enter";
+    kb-remove-char-back: "BackSpace,Shift+BackSpace";
+    kb-remove-to-eol: "Alt+k";
+    kb-mode-complete: "Alt+l";
+
+    drun-match-fields: "name,exec,generic,comment";
+    drun-display-format: "{name} \n[<span size='small'><i>{comment}</i></span>]";
+    drun-show-actions: false;
+    drun-use-desktop-cache: false;
+    drun-reload-desktop-cache: false;
+
+    drun {
+        parse-user: true;
+        parse-system: true;
+        fallback-icon: "application-default-icon";
+    }
+
+    window-match-fields: "title,class,role,name,desktop";
+    window-command: "wmctrl -i -R {window}";
+    window-format: "{w} - {c} - {t:0}";
+    window-thumbnail: true;
+
+    disable-history: false;
+    terminal: "alacritty";
+    sort: false;
+    threads: 0;
+
+    filebrowser {
+        show-hidden: true;
+        fallback-icon: "application-x-zerosize";
+        directories-first: true;
+        sorting-method: "mtime";
+    }
+
+    timeout {
+        action: "kb-cancel";
+        delay: 20;
+    }
+
+    hover-select: true;
+}

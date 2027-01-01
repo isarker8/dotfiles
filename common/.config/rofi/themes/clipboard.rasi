@@ -6,6 +6,7 @@
  **/
 
 @import "../colors.rasi"
+@import "../config.rasi"
 
 configuration {
     show-icons:             false;
@@ -21,7 +22,6 @@ window {
     margin:                 0px;
     padding:                0px;
     y-offset:               -10px;
-    border-radius:          9px;
     background-color:       @background;
     border:                 1px;
     border-color:           @color-border;
@@ -44,7 +44,6 @@ inputbar {
     spacing:                10px;
     margin:                 0 0 10px 0;
     padding:                10px 15px;
-    border-radius: 9px;
     background-color:       @background-alt;
     text-color:             @foreground;
     children:               [ "prompt", "entry" ];
@@ -64,14 +63,12 @@ listview {
     fixed-height:           true;
     spacing:                5px;
     padding:                5px;
-    border-radius: 9px;
     background-color:       @background-alt;
     text-color:             @foreground;
 }
 
 scrollbar {
     handle-width:           3px;
-    border-radius: 9px;
     handle-color:           @background-sec;
     background-color:       @background;
 }
@@ -81,7 +78,6 @@ element {
     margin:                 0px;
     padding:                8px 10px;
     border:                 0px solid;
-    border-radius: 9px;
     cursor:                 pointer;
     background-color:       transparent;
     text-color:             @foreground;

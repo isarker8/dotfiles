@@ -158,7 +158,6 @@ key.bind({ modkey , "Shift" }, "V", oxwc.spawn("wclipboard"), "Clipboard")
 key.bind({ modkey , "Shift" }, "B", oxwc.spawn("bmks"), "Bookmark viewer")
 key.bind({ modkey , "Shift", "Alt" }, "B", oxwc.spawn("bmks add"), "Bookmark adder")
 key.chord({ modkey }, "X", "P", oxwc.spawn("pass-rofi"), "Password Manager")
-key.bind({ modkey , "Shift" }, "Backspace", oxwc.spawn("toggle-layout"), "Keybaord Layout Switcher")
 
 -- Any Lua function works as an action
 --key.bind({ modkey, "Shift" }, "S", function()
@@ -168,3 +167,14 @@ key.bind({ modkey , "Shift" }, "Backspace", oxwc.spawn("toggle-layout"), "Keybao
 -- Outputs (optional)
 -- oxwc.output.set("DP-1", { mode = "2560x1440@144", position = { x = 0, y = 0 }, scale = 1 })
 -- oxwc.output.set("eDP-1", { position = { x = 2560, y = 0 }, transform = "90", off = false })
+
+-- Autostarts
+oxwc.autostart(
+  "pipewire",
+  "wl-paste --type text --watch cliphist store",
+  "wl-paste --type image --watch cliphist store",
+  "wal -R",
+  "dunst",
+  "prayer-times-private",
+  "gammastep-private"
+)

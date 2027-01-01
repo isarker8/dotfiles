@@ -3,6 +3,7 @@
  */
 
 @import "../colors.rasi"
+@import "../config.rasi"
 
 configuration {
     show-icons: false;
@@ -21,7 +22,6 @@ window {
     padding: 0px;
     border: 1px solid;
     border-color: @color-border;
-    border-radius: 9px;
     background-color: @background;
 }
 
@@ -68,7 +68,6 @@ element {
     margin: 0px;
     padding: 7px;
     border: 0px;
-    border-radius: 9px;
     background-color: transparent;
     text-color: @foreground;
     cursor: pointer;

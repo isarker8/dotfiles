@@ -58,3 +58,13 @@ configuration {
 
     hover-select: true;
 }
+
+/* Corner radius for every theme: change it here */
+* {
+    border-radius: 0px;
+}
+
+/* keep icons and wallpaper thumbnails square */
+element-icon {
+    border-radius: 0px;
+}

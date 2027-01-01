@@ -1,0 +1,72 @@
+@import "../colors.rasi"
+
+configuration {
+    show-icons: false;
+}
+
+* {
+    font: "JetBrainsMono Nerd Font Propo, bold 11";
+}
+
+window {
+    width: 460px;
+    border: 1px;
+    border-color: @color-border;
+    border-radius: 9px;
+    padding: 12px;
+    background-color: @background;
+}
+
+mainbox {
+    spacing: 8px;
+    background-color: transparent;
+}
+
+inputbar {
+    children: ["prompt", "entry"];
+    spacing: 10px;
+    padding: 9px 12px;
+    border: 0px;
+    border-radius: 9px;
+    background-color: @background-alt;
+    text-color: @foreground;
+}
+
+prompt {
+    enabled: false;
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+entry {
+    background-color: transparent;
+    text-color: @foreground;
+    placeholder: "Search password entries...";
+    placeholder-color: @muted;
+}
+
+listview {
+    lines: 7;
+    spacing: 5px;
+    scrollbar: false;
+    border: 0px;
+    background-color: transparent;
+}
+
+element {
+    padding: 8px 10px;
+    border: 0px;
+    border-radius: 9px;
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color: @background;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+}

@@ -1,4 +1,5 @@
 @import "../colors.rasi"
+@import "../config.rasi"
 
 configuration {
     show-icons: false;
@@ -12,7 +13,6 @@ window {
     width: 420px;
     border: 1px;
     border-color: @color-border;
-    border-radius: 9px;
     padding: 12px;
     background-color: @background;
 }
@@ -32,7 +32,6 @@ inputbar {
     children: [ "prompt", "entry" ];
     padding: 8px 12px;
     border: 0px;
-    border-radius: 9px;
     background-color: @background-alt;
     text-color: @foreground;
 }
@@ -56,7 +55,6 @@ listview {
 element {
     padding: 8px 10px;
     border: 0px;
-    border-radius: 9px;
     background-color: transparent;
     text-color: @foreground;
 }

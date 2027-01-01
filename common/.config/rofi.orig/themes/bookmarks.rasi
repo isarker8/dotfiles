@@ -1,0 +1,87 @@
+/**
+ *
+ * Author: CebeM1nt (github: @cebem1nt)
+ * 
+ **/
+
+@import "../colors.rasi"
+
+* {
+    font:                   "JetBrainsMono Nerd Font Propo, bold 11";
+    margin:                 0px;
+    padding:                0px;
+    spacing:                0px;
+    background-color:       transparent;
+}
+
+window {
+    location:               center;
+    y-offset:               -35px;
+    width:                  750px;
+    border-radius: 9px;
+    background-color:       @background;
+}
+
+mainbox {
+    padding:                12px;
+    children:               ["inputbar", "listview"];
+}
+
+prompt {
+    enabled:                false;
+    text-color:             @foreground;
+    background-color:       transparent;
+}
+
+inputbar {
+    border-radius: 9px;
+    padding:                10px 15px;
+    spacing:                8px;
+    children:               ["prompt", "entry"];
+    background-color:       @background-alt;
+}
+
+entry {
+    placeholder:            "Search bookmarks...";
+    placeholder-color:      @muted;
+    text-color:             @foreground; 
+}
+
+textbox {
+    padding:                24px;
+}
+
+listview {
+    margin:                 0 0 10px 0;
+    columns:                1;
+    lines:                  5;
+    fixed-height:           false;
+    scrollbar:              true;
+}
+
+scrollbar {
+    handle-width:           3px;
+    border-radius: 9px;
+    handle-color:           @background-sec;
+    background-color:       @background;
+}
+
+element {
+    padding:                0;
+    border-radius: 9px;
+    margin:                 2px;
+}
+
+element-text { 
+    padding:                20px 0;
+    color:                  @foreground; 
+}
+
+element selected normal,
+element selected active,
+element-text selected normal,
+element-text selected active 
+{
+    background-color:       @accent;
+    color:                  @background;
+}
