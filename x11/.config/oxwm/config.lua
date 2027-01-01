@@ -321,7 +321,7 @@ oxwm.bar.set_scheme_urgent(colors.red, colors.bg, colors.red)
 oxwm.key.bind({ modkey }, "Return", oxwm.spawn(terminal))
 
 -- Launch Rofi
-oxwm.key.bind({ modkey }, "D", oxwm.spawn('rofi -show drun -font "Iosevka Nerd Font 13" -theme-str "listview { lines: 5; }" -p "Run:"'))
+oxwm.key.bind({ modkey }, "D", oxwm.spawn("drun"))
 
 oxwm.key.bind({ modkey }, "Q", oxwm.client.kill())
 
@@ -444,7 +444,7 @@ oxwm.key.bind({ modkey, "Control", "Shift" }, "9", oxwm.tag.toggletag(8))
 oxwm.key.bind({ modkey }, "W", oxwm.spawn(browser))
 oxwm.key.bind({ modkey, "Shift" }, "W", oxwm.spawn("wallpapermenu"))
 oxwm.key.bind({ modkey, "Shift" }, "L", oxwm.spawn("powermenu"))
-oxwm.key.bind({ modkey, "Shift" }, "S", oxwm.spawn("screenshot"))
+oxwm.key.bind({ modkey, "Shift" }, "S", oxwm.spawn("xscreenshot"))
 oxwm.key.bind({ modkey, "Shift" }, "A", oxwm.spawn("audio"))
 oxwm.key.bind({ modkey, "Shift" }, "V", oxwm.spawn({ "clipmenu", "-i", "-p", "󰅌 Clipboard:" }))
 oxwm.key.bind({ modkey, "Shift" }, "BackSpace", oxwm.spawn("toggle-layout"))
