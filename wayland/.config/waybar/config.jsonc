@@ -6,7 +6,7 @@
     "margin-top": 10,
     "margin-left": 10,
     "margin-right": 10,
-    "spacing": 0,
+    "spacing": 3,
 
     "modules-left": ["group/left"],
     "modules-center": ["group/center"],
@@ -32,13 +32,13 @@
         "modules": [
             "custom/wttr",
             "custom/disk",
-            "custom/cpu",
-            "custom/ram",
+            "temperature",
+            "memory",
             "custom/kblayout",
-            "custom/bluetooth",
-            "custom/wifi",
-            "custom/backlight",
-            "custom/volume",
+            "bluetooth",
+            "network",
+            "backlight",
+            "wireplumber",
             "custom/date",
             "custom/time"
         ]
@@ -83,22 +83,21 @@
         "icon-size": 17,
         "max-length": 50,
         "rewrite": {
-            "(.empty)": "Desktop"
+            "": "Desktop"
         }
     },
 
-        "mpris": {
-         "format": "{player_icon} {dynamic}",
-         "format-paused": "{status_icon} <i>{dynamic}</i>",
-         "max-length": 30,
-         "player-icons": {
-              "default": "▶",
-              "mpv": "🎵"
-         },
-         "status-icons": {
-              "paused": "⏸"
-         },
-         "ignored-players": ["firefox"]
+    "mpris": {
+        "format": "{player_icon} {dynamic}",
+        "format-paused": "{status_icon} <i>{dynamic}</i>",
+        "max-length": 30,
+        "player-icons": {
+             "default": "▶"
+        },
+        "status-icons": {
+             "paused": "⏸"
+        },
+        "ignored-players": ["firefox"]
     },
 
     "custom/wttr": {
@@ -108,25 +107,30 @@
     },
 
     "custom/disk": {
-        "exec": "sb-disks",
         "interval": 30,
         "signal": 7,
+        "exec": "sb-disks",
         "on-click": "sb-disks --left",
         "on-click-right": "sb-disks --right",
         "on-scroll-up": "sb-disks --scroll-up",
         "on-scroll-down": "sb-disks --scroll-down"
     },
 
-    "custom/cpu": {
-        "exec": "sb-cpu",
-        "interval": 5,
-        "on-click": "setsid sb-cpu --left"
+    "temperature": {
+        "interval": 20,
+        "format": "{icon} {temperatureC}°C",
+        "format-icons": ["󰍛", "󰀦"],
+        "warning-threshold": 75,
+        "critical-threshold": 90,
+        "on-click": "setsid -f foot -e foot -e btop"
     },
 
-    "custom/ram": {
-        "exec": "sb-ram",
-        "interval": 5,
-        "on-click": "setsid sb-ram --left"
+    "memory": {
+        "interval": 20,
+        "format": " {used:0.1f}GB",
+        "max-length": 10,
+        "unit": "GB",
+        "on-click": "setsid -f foot -e btop"
     },
 
     "custom/kblayout": {
@@ -135,37 +139,43 @@
         "on-click": "toggle-layout"
     },
 
-    "custom/bluetooth": {
-        "exec": "sb-bluetooth",
+    "bluetooth": {
         "signal": 6,
+        "format-on": "󰂯",
+        "format-off": "󰂲",
+        "format-disabled": " 󰂲",
+        "format-connected": "󰂯 {device_alias}",
         "on-click": "setsid -f bluetooth -r"
     },
 
-    "custom/wifi": {
-        "exec": "sb-wifi",
-        "interval": 10,
+    "network": {
+        "interval": 20,
         "signal": 3,
-        "on-click": "setsid -f wifi -r"
+        "format-wifi": "{icon}",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰤫",
+        "format-disabled": "",
+        "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
+        "on-click": "setsid -f wifi-iwd -r"
     },
 
-    "custom/backlight": {
-        "exec": "sb-backlight",
+    "backlight": {
         "signal": 11,
-        "on-click": "sb-backlight --left",
-        "on-click-right": "sb-backlight --right",
-        "on-scroll-up": "sb-backlight up",
-        "on-scroll-down": "sb-backlight down"
+        "format": "{icon} {percent}%",
+        "format-icons": ["󰃞!", "󰃟!", "󰃝", "󰃠"],
+        "on-click-right": "brightnessctl -c backlight -q set 70%",
+        "on-scroll-up": "brightnessctl -c backlight -q set 2%+",
+        "on-scroll-down": "brightnessctl -c backlight -q set 2%-"
     },
 
-    "custom/volume": {
-        "exec": "sb-volume",
-        "interval": 2,
+    "wireplumber": {
         "signal": 10,
-        "on-click": "sb-volume mute",
-        "on-click-right": "setsid -f pavucontrol-qt",
-        "on-click-middle": "setsid -f audio",
-        "on-scroll-up": "sb-volume up",
-        "on-scroll-down": "sb-volume down"
+        "format": "󰕾 {volume}%",
+        "format-bluetooth": "󰋋 {volume}%",
+        "format-muted": "󰝟",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "setsid -f foot -e pavucontrol-qt",
+        "on-click-middle": "setsid -f foot -e helvum"
     },
 
     "custom/date": {

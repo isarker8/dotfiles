@@ -24,26 +24,26 @@ local modkey = "Mod4"
 -- Terminal emulator command (defaults to alacritty)
 local terminal = "alacritty"
 
-local browser = "waterfox"
+local browser = "librewolf"
 
 -- Color palette - customize these to match your theme
 -- Alternatively you can import other files in here, such as
 -- local colors = require("colors.lua") and make colors.lua a file
 -- in the ~/.config/oxwm directory
---local colors = {
---    fg = "#bbbbbb",
---    red = "#f7768e",
---    bg = "#1a1b26",
---    cyan = "#0db9d7",
---    green = "#9ece6a",
---    lavender = "#a9b1d6",
---    light_blue = "#7aa2f7",
---    grey = "#bbbbbb",
---    blue = "#6dade3",
---    purple = "#ad8ee6",
---}
+local colors = {
+    fg = "#bbbbbb",
+    red = "#f7768e",
+    bg = "#1a1b26",
+    cyan = "#0db9d7",
+    green = "#9ece6a",
+    lavender = "#a9b1d6",
+    light_blue = "#7aa2f7",
+    grey = "#bbbbbb",
+    blue = "#6dade3",
+    purple = "#ad8ee6",
+}
 
-local colors = dofile(os.getenv("HOME") .. "/.cache/wal/colors-oxwm.lua")
+--local colors = dofile(os.getenv("HOME") .. "/.cache/wal/colors-oxwm.lua")
 
 -- Workspace tags - can be numbers, names, or icons (requires a Nerd Font)
 -- The number of tags is deduced from the size of this table (up to a max of 12).
@@ -55,7 +55,7 @@ local tags = { "", "", "3", "4", "5", "6", "7", "8", "9" }
 -- local tags = { "", "󰊯", "", "", "󰙯", "󱇤", "", "󱘶", "󰧮" } -- Example of nerd font icon tags
 
 -- Font for the status bar (use "fc-list" to see available fonts)
-local bar_font = "Iosevka Nerd Font Propo:style=Bold:size=11"
+local bar_font = "Iosevka NFP:style=Bold:size=13"
 
 -- Define your blocks
 -- Similar to widgets in qtile, or dwmblocks

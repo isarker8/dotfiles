@@ -1,0 +1,259 @@
+#!/usr/bin/env bash
+#
+# wifi - quick Wi-Fi menu (iwd + rofi). Works on X11 and Wayland.
+# Usage: wifi        (the old -r / -d flags are still accepted and ignored)
+# Needs: iwd (iwctl), busctl, jq, rofi, notify-send
+#
+# State is read over D-Bus (busctl + jq) rather than by scraping iwctl's
+# coloured tables. iwctl is only used to hand iwd a new passphrase.
+
+THEME="$HOME/.config/rofi/themes/wifi-bluetooth.rasi"
+
+IWD=net.connman.iwd
+DEV_PATH=""   # D-Bus object path of the wireless device
+DEV=""        # its interface name, e.g. wlan0
+
+# Ask the status bar to redraw. Your own refresh_bar helper wins if present;
+# otherwise send the raw signal to waybar (Wayland) or dwmblocks (X11).
+refresh() {
+    if command -v refresh_bar >/dev/null 2>&1; then
+        refresh_bar 37
+    elif [[ -n ${WAYLAND_DISPLAY-} ]]; then
+        pkill -37 -x waybar
+    else
+        pkill -37 -x dwmblocks
+    fi
+}
+
+# selector <prompt> [extra rofi args]: choices on stdin, pick on stdout
+selector() {
+    local prompt=$1; shift
+    local args=(-dmenu -i -matching fuzzy -p "$prompt")
+    [[ -f $THEME ]] && args+=(-theme "$THEME")
+    args+=(-theme-str 'listview {lines: 10;}')
+    rofi "${args[@]}" "$@"
+}
+
+die() {
+    notify-send "Wi-Fi" "$1"
+    exit 1
+}
+
+# ---- D-Bus helpers ----------------------------------------------------------
+
+objects() {
+    busctl --system --json=short call "$IWD" / \
+        org.freedesktop.DBus.ObjectManager GetManagedObjects
+}
+
+# prop <path> <interface> <property>: print the value
+prop() {
+    busctl --system --json=short get-property "$IWD" "$1" "$IWD.$2" "$3" 2>/dev/null |
+        jq -r '.data'
+}
+
+# call <path> <interface> <method> [signature args...]
+call() {
+    local path=$1 iface=$2; shift 2
+    busctl --system --timeout=40 call "$IWD" "$path" "$IWD.$iface" "$@" >/dev/null 2>&1
+}
+
+find_device() {
+    local json
+    json=$(objects 2>/dev/null) || die "Can't reach iwd. Is the service running?"
+    IFS=$'\t' read -r DEV_PATH DEV < <(jq -r --arg d "$IWD.Device" '
+        [.data[0] | to_entries[] | select(.value[$d])][0]
+        | select(. != null)
+        | [.key, .value[$d].Name.data] | join("\t")' <<<"$json")
+    [[ -n $DEV_PATH ]] || die "No wireless device found"
+}
+
+wifi_enabled() {
+    [[ "$(prop "$DEV_PATH" Device Powered)" == "true" ]]
+}
+
+# set_power true|false
+set_power() {
+    busctl --system set-property "$IWD" "$DEV_PATH" "$IWD.Device" Powered b "$1" >/dev/null 2>&1
+}
+
+enable_wifi() {
+    command -v rfkill >/dev/null 2>&1 && rfkill unblock wlan 2>/dev/null
+    set_power true || return 1
+    # the Station interface takes a moment to appear; then give it a scan
+    sleep 1
+    scan_networks
+}
+
+scan_networks() {
+    local i
+    notify-send "Scanning for Wi-Fi networks..."
+    call "$DEV_PATH" Station Scan   # fails harmlessly if already scanning
+    for (( i = 0; i < 20; i++ )); do
+        sleep 0.5
+        [[ "$(prop "$DEV_PATH" Station Scanning)" == "true" ]] || break
+    done
+}
+
+# Fills NETS with "inuse<TAB>signal<TAB>security<TAB>path<TAB>known<TAB>ssid",
+# strongest first (iwd's own ordering). known is the saved profile's object
+# path, or "-". SSID is last so that odd characters in it can't shift fields.
+NETS=()
+load_networks() {
+    local ordered all
+    NETS=()
+    ordered=$(busctl --system --json=short call "$IWD" "$DEV_PATH" \
+        "$IWD.Station" GetOrderedNetworks 2>/dev/null) || return
+    all=$(objects) || return
+
+    # signal arrives as dBm * 100; map -100..-50 dBm onto 0..100%
+    mapfile -t NETS < <(jq -r --argjson all "$all" --arg n "$IWD.Network" '
+        .data[0][] as [$path, $rssi]
+        | $all.data[0][$path][$n] // empty
+        | [ (if .Connected.data then "*" else "-" end),
+            ([0, ([100, (2 * ($rssi / 100 + 100) | floor)] | min)] | max),
+            (.Type.data | ascii_upcase),
+            $path,
+            (.KnownNetwork.data // "-"),
+            (.Name.data | gsub("[\t\r\n]"; " "))
+          ]
+        | map(tostring) | join("\t")' <<<"$ordered")
+}
+
+# wait_connected <network path>: up to 15s
+wait_connected() {
+    local i
+    for (( i = 0; i < 30; i++ )); do
+        [[ "$(prop "$1" Network Connected)" == "true" ]] && return 0
+        sleep 0.5
+    done
+    return 1
+}
+
+connected() {
+    notify-send "Connected to $1"
+    refresh
+}
+
+# connect_network <ssid> <security> <network path> <known path or ->
+connect_network() {
+    local ssid=$1 sec=$2 path=$3 known=$4 pass choice
+
+    # Saved or open network: no passphrase needed
+    if [[ $known != "-" || $sec == "OPEN" ]]; then
+        notify-send "Connecting to $ssid..."
+        if call "$path" Network Connect && wait_connected "$path"; then
+            connected "$ssid"
+            return 0
+        fi
+        if [[ $known == "-" || $sec != "PSK" ]]; then
+            notify-send "Failed to connect to $ssid"
+            return 1
+        fi
+        # iwd won't ask again while a profile exists, so offer to replace it
+        choice=$(printf 'forget and enter password again\ncancel\n' |
+            selector "Couldn't connect to $ssid")
+        [[ $choice == forget* ]] || return 0
+        call "$known" KnownNetwork Forget
+        sleep 1
+    fi
+
+    case $sec in
+        PSK) ;;
+        8021X)
+            notify-send "$ssid is an enterprise network" \
+                "Create /var/lib/iwd/<ssid>.8021x for it first"
+            return 1 ;;
+        *)
+            notify-send "$sec networks aren't supported"
+            return 1 ;;
+    esac
+
+    # Masked prompt; empty input / Escape cancels
+    pass=$(printf '' | selector "Password for $ssid" -password -theme-str 'listview {lines: 0;}')
+    [[ -n "$pass" ]] || return 0
+
+    notify-send "Connecting to $ssid..."
+    # NOTE: the passphrase is visible in `ps` while iwctl is running
+    if iwctl --passphrase "$pass" station "$DEV" connect "$ssid" psk >/dev/null 2>&1 &&
+        wait_connected "$path"; then
+        connected "$ssid"
+    else
+        notify-send "Failed to connect to $ssid"
+    fi
+}
+
+# network_actions <ssid> <known path or ->
+# Returns 1 for "back" so the caller redraws the main menu
+network_actions() {
+    local ssid=$1 known=$2 action
+    action=$(printf 'disconnect\nforget network\nback\n' | selector "$ssid")
+    case "$action" in
+        "disconnect")
+            if call "$DEV_PATH" Station Disconnect; then
+                notify-send "Disconnected from $ssid"
+                refresh
+            fi
+            ;;
+        "forget network")
+            if [[ $known != "-" ]] && call "$known" KnownNetwork Forget; then
+                notify-send "Forgot $ssid"
+                refresh
+            fi
+            ;;
+        "back") return 1 ;;
+    esac
+    return 0
+}
+
+main() {
+    local menu idx n inuse signal sec path known ssid marker last
+
+    find_device
+
+    while true; do
+        if ! wifi_enabled; then
+            idx=$(printf 'turn wifi on\nexit\n' | selector "Wi-Fi is off" -format i)
+            if [[ "$idx" == 0 ]]; then
+                if enable_wifi; then
+                    notify-send "Wi-Fi enabled"
+                    refresh
+                    continue
+                fi
+                notify-send "Couldn't enable Wi-Fi"
+            fi
+            exit 0
+        fi
+
+        load_networks
+        menu=("turn wifi off" "rescan")
+        for n in "${NETS[@]}"; do
+            IFS=$'\t' read -r inuse signal sec path known ssid <<<"$n"
+            [[ $inuse == "*" ]] && marker="●" || marker="○"
+            menu+=("$marker $ssid  [${signal}% | $sec]")
+        done
+        menu+=("exit")
+        last=$(( ${#menu[@]} - 1 ))
+
+        idx=$(printf '%s\n' "${menu[@]}" | selector "Choose a Wi-Fi network" -format i)
+        [[ -n $idx ]] || exit 0
+
+        if   (( idx == 0 ));    then
+            set_power false && notify-send "Wi-Fi disabled"
+            refresh
+            exit 0
+        elif (( idx == 1 ));    then scan_networks
+        elif (( idx == last )); then exit 0
+        else
+            IFS=$'\t' read -r inuse signal sec path known ssid <<<"${NETS[idx-2]}"
+            if [[ $inuse == "*" ]]; then
+                network_actions "$ssid" "$known" || continue
+            else
+                connect_network "$ssid" "$sec" "$path" "$known"
+            fi
+            exit 0
+        fi
+    done
+}
+
+main
