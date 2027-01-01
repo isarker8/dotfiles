@@ -15,7 +15,7 @@
     min_icon_size = 32
     max_icon_size = 32
     format = "<b>%s</b>\n%b"
-    corner_radius = 9
+    corner_radius = 0
 
 [play_sound]
     summary = "*"

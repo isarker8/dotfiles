@@ -21,6 +21,8 @@ local colors = {
     purple = "#ad8ee6",
 }
 
+--local colors = dofile(os.getenv("HOME") .. "/.cache/wal/colors-oxwm.lua")
+
 local tags = { "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩" }
 
 -- Basics
@@ -56,6 +58,7 @@ oxwc.border.set_unfocused_color(colors.grey)
 oxwc.gaps.set_inner(10)
 oxwc.gaps.set_outer(10)
 oxwc.gaps.set_smart(false)
+oxwc.gaps.set_enabled(true)
 
 -- Input
 oxwc.input.keyboard({ layout = "gb,ara(digits)", variant = "", options = "caps:escape,grp:shift_caps_toggle" }) -- set SHIFT + CAPS to toggle layouts and caps remapped to escape
@@ -147,17 +150,28 @@ key.chord({ modkey }, "X", "W", oxwc.spawn("librewolf-wayland"), "Launch librewo
 key.chord({ modkey }, "X", "T", oxwc.spawn_terminal(), "Launch terminal")
 
 -- Custom Bindings and Chords
-key.bind({ modkey , "Shift" }, "E", oxwc.spawn("Thunar"), "File Manager")
-key.bind({ modkey , "Shift" }, "W", oxwc.spawn("wallpapermenu"), "Wallpapermenu")
+-- -- Applications and Rofi menus
+key.bind({ modkey, "Shift" }, "E", oxwc.spawn("Thunar"), "File Manager")
+key.bind({ modkey, "Shift" }, "W", oxwc.spawn("wallpapermenu"), "Wallpapermenu")
 key.chord({ modkey }, "X", "L", oxwc.spawn("powermenu"), "Powermenu")
-key.bind({ modkey , "Shift" }, "S", oxwc.spawn("wscreenshot"), "Screenshot")
-key.bind({ modkey , "Shift" }, "A", oxwc.spawn("audio"), "Audio Sink Selector")
+key.bind({ modkey, "Shift" }, "S", oxwc.spawn("wscreenshot"), "Screenshot")
+key.bind({ modkey, "Shift" }, "A", oxwc.spawn("audio"), "Audio Sink Selector")
 key.chord({ modkey }, "X", "Comma", oxwc.spawn("bluetooth"), "Bluetooth Selector")
 key.chord({ modkey }, "X", "Period", oxwc.spawn("wifi-iwd"), "Wifi Selector")
-key.bind({ modkey , "Shift" }, "V", oxwc.spawn("wclipboard"), "Clipboard")
-key.bind({ modkey , "Shift" }, "B", oxwc.spawn("bmks"), "Bookmark viewer")
-key.bind({ modkey , "Shift", "Alt" }, "B", oxwc.spawn("bmks add"), "Bookmark adder")
+key.bind({ modkey, "Shift" }, "V", oxwc.spawn("wclipboard"), "Clipboard")
+key.bind({ modkey, "Shift" }, "B", oxwc.spawn("bmks"), "Bookmark viewer")
+key.bind({ modkey,  "Alt" }, "B", oxwc.spawn("bmks add"), "Bookmark adder")
 key.chord({ modkey }, "X", "P", oxwc.spawn("pass-rofi"), "Password Manager")
+-- -- Volume, Brightness, and Media Keys
+key.bind({}, "XF86AudioRaiseVolume", oxwc.spawn("sb-volume up"), "Volume up")
+key.bind({}, "XF86AudioLowerVolume", oxwc.spawn("sb-volume down"), "Volume down")
+key.bind({}, "XF86AudioMute", oxwc.spawn("sb-volume mute"), "Mute volume")
+key.bind({}, "XF86MonBrightnessUp", oxwc.spawn("sb-backlight up"), "Brightness up")
+key.bind({}, "XF86MonBrightnessDown", oxwc.spawn("sb-backlight down"), "Brightness down")
+key.bind({}, "XF86AudioPlay", oxwc.spawn("playerctl play-pause"), "Play or pause")
+key.bind({}, "XF86AudioPrev", oxwc.spawn("playerctl previous"), "Previous track")
+key.bind({}, "XF86AudioNext", oxwc.spawn("playerctl next"), "Next track")
+
 
 -- Any Lua function works as an action
 --key.bind({ modkey, "Shift" }, "S", function()
