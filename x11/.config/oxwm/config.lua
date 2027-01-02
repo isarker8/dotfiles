@@ -43,14 +43,15 @@ local colors = {
     purple = "#ad8ee6",
 }
 
---local colors = dofile(os.getenv("HOME") .. "/.cache/wal/colors-oxwm.lua")
+--local colors = dofile(os.getenv("HOME") .. "/.cache/wal/colors.lua")
 
 -- Workspace tags - can be numbers, names, or icons (requires a Nerd Font)
 -- The number of tags is deduced from the size of this table (up to a max of 12).
 -- The default is 9. To use more, add entries here and uncomment the matching
 -- keybinds for tags 10-12 further down in this file.
 --local tags = { "1", "2", "3", "4", "5", "6", "7", "8", "9" }
-local tags = { "", "", "3", "4", "5", "6", "7", "8", "9" }
+--local tags = { "", "", "3", "4", "5", "6", "7", "8", "9" }
+local tags = { "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩" }
 -- local tags = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12" } -- Example of 12 tags
 -- local tags = { "", "󰊯", "", "", "󰙯", "󱇤", "", "󱘶", "󰧮" } -- Example of nerd font icon tags
 

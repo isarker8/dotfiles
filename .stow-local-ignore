@@ -8,3 +8,5 @@ chrome
 \.config/bookmarks
 start.html
 crypt.md
+\.luarc.json
+oxwc.lua

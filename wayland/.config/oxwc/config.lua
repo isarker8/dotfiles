@@ -21,7 +21,7 @@ local colors = {
     purple = "#ad8ee6",
 }
 
---local colors = dofile(os.getenv("HOME") .. "/.cache/wal/colors-oxwm.lua")
+--local colors = dofile(os.getenv("HOME") .. "/.cache/wal/colors.lua")
 
 local tags = { "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩" }
 

@@ -1,4 +1,4 @@
-return {{
+return {
     fg         = "{foreground}",
     bg         = "{background}",
     red        = "{color1}",
@@ -9,4 +9,5 @@ return {{
     grey       = "{color8}",
     light_blue = "{color12}",
     lavender   = "{color13}",
-}}
+    dark       = "{background}",
+}
